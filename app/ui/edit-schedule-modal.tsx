@@ -3,12 +3,29 @@
 
 import { useState, useTransition } from 'react';
 import { updateSchedule } from '@/app/lib/actions';
-// import { useRouter } from 'next/navigation';
 
 // We'll pass the whole schedule object
 export default function EditScheduleModal({ schedule }: { schedule: any }) {
     const [isOpen, setIsOpen] = useState(false);
     const [isPending, startTransition] = useTransition();
+    const [error, setError] = useState<string | null>(null);
+
+    // Helper to get user-friendly error message
+    const getFriendlyErrorMessage = (message: string): string => {
+        if (message.includes('Unauthorized') || message.includes('pending')) {
+            return '⚠️ Para editar los detalles de una tarea terminada o cancelada, primero cambia el estado a "Pendiente".';
+        }
+        if (message.includes('not found')) {
+            return '❌ La tarea no fue encontrada. Es posible que haya sido eliminada.';
+        }
+        if (message.includes('Not authenticated')) {
+            return '🔒 Tu sesión ha expirado. Por favor, inicia sesión nuevamente.';
+        }
+        if (message.includes('Database Error')) {
+            return '❌ Error de conexión. Por favor, intenta nuevamente en unos segundos.';
+        }
+        return '❌ Ocurrió un error al actualizar. Por favor, intenta nuevamente.';
+    };
 
     if (!isOpen) {
         return (
@@ -32,12 +49,14 @@ export default function EditScheduleModal({ schedule }: { schedule: any }) {
     };
 
     const handleSubmit = (formData: FormData) => {
+        setError(null);
         startTransition(async () => {
             const result = await updateSchedule(null, formData);
             if (result?.message?.includes('Success')) {
                 setIsOpen(false);
             } else {
-                alert('Error updating: ' + JSON.stringify(result));
+                const friendlyMessage = getFriendlyErrorMessage(result?.message || '');
+                setError(friendlyMessage);
             }
         });
     };
@@ -54,6 +73,24 @@ export default function EditScheduleModal({ schedule }: { schedule: any }) {
                     </svg>
                 </button>
                 <h2 className="text-xl font-bold mb-6 text-black">Editar Solicitud</h2>
+
+                {/* Error Alert */}
+                {error && (
+                    <div className="mb-4 p-4 bg-amber-50 border border-amber-200 rounded-lg flex items-start gap-3">
+                        <div className="flex-1 text-amber-800 text-sm">
+                            {error}
+                        </div>
+                        <button
+                            onClick={() => setError(null)}
+                            className="text-amber-600 hover:text-amber-800"
+                        >
+                            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className="w-5 h-5">
+                                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+                )}
+
                 <form action={handleSubmit} className="space-y-4">
                     <input type="hidden" name="id" value={schedule.id} />
 
