@@ -1,0 +1,37 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id        String   @id @default(cuid())
+  name      String?
+  email     String   @unique
+  password  String
+  role      String   @default("USER") // Values: "USER", "ADMIN"
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  schedules Schedule[]
+}
+
+model Schedule {
+  id            String   @id @default(cuid())
+  title         String
+  startTime     DateTime
+  endTime       DateTime
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id])
+  requestorName String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+  status        String   @default("Pending") // Terminado, Pendiente, etc.
+  caseCount     String   @default("1")
+}

@@ -1,5 +1,71 @@
 @import "tailwindcss";
 
+/* Print styles for the Report Modal */
+@media print {
+    /* Step 1: Hide EVERYTHING in body */
+    body * {
+        visibility: hidden !important;
+    }
+    
+    /* Step 2: Show the print modal and ALL its descendants */
+    .print-modal,
+    .print-modal *,
+    .print-modal table,
+    .print-modal tr,
+    .print-modal td,
+    .print-modal th,
+    .print-modal div,
+    .print-modal p,
+    .print-modal span,
+    .print-modal h1, .print-modal h2, .print-modal h3 {
+        visibility: visible !important;
+    }
+    
+    /* Step 3: Position modal at page start */
+    .print-modal {
+        position: absolute !important;
+        left: 0 !important;
+        top: 0 !important;
+        width: 100% !important;
+        height: auto !important;
+        overflow: visible !important;
+        background: white !important;
+    }
+    
+    /* Step 4: Hide control elements inside modal */
+    .no-print,
+    .no-print * {
+        display: none !important;
+        visibility: hidden !important;
+    }
+    
+    /* Step 5: Ensure proper table formatting */
+    .print-modal table {
+        width: 100% !important;
+        border-collapse: collapse !important;
+        display: table !important;
+    }
+    
+    .print-modal tbody {
+        display: table-row-group !important;
+    }
+    
+    .print-modal tr {
+        display: table-row !important;
+    }
+    
+    .print-modal td, .print-modal th {
+        display: table-cell !important;
+        padding: 8px !important;
+    }
+    
+    /* Step 6: Fix page layout */
+    html, body {
+        height: auto !important;
+        overflow: visible !important;
+        background: white !important;
+    }
+}
 :root {
   --background: #ffffff;
   --foreground: #171717;
