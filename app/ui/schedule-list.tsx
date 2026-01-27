@@ -163,7 +163,9 @@ export default function ScheduleList({ schedules }: ScheduleListProps) {
                                     </div>
                                 </td>
                                 <td className="px-6 py-4 whitespace-nowrap text-center text-sm text-black print:hidden">
-                                    <EditScheduleModal schedule={schedule} />
+                                    {schedule.status === 'Pendiente' && (
+                                        <EditScheduleModal schedule={schedule} />
+                                    )}
                                     <button
                                         onClick={async () => {
                                             if (confirm('¿Estás seguro de que quieres eliminar esta solicitud?')) {
