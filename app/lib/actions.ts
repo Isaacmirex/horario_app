@@ -83,19 +83,34 @@ export async function createSchedule(prevState: any, formData: FormData) {
 
 export async function updateStatus(id: string, newStatus: string) {
     const session = await auth();
-    if (session?.user?.role !== 'ADMIN') {
-        throw new Error('Unauthorized');
+    if (!session?.user) {
+        throw new Error('Not authenticated');
     }
 
     try {
+        const existingSchedule = await prisma.schedule.findUnique({ where: { id } });
+        if (!existingSchedule) {
+            return { message: 'Schedule not found' };
+        }
+
+        const isOwner = existingSchedule.userId === session.user.id;
+        const isAdmin = session.user.role === 'ADMIN';
+
+        // Only admin can change status, or owner can change their own
+        if (!isAdmin && !isOwner) {
+            throw new Error('Unauthorized');
+        }
+
         await prisma.schedule.update({
             where: { id },
             data: { status: newStatus },
         });
+
         revalidatePath('/admin');
+        return { message: 'Success' };
     } catch (error) {
         console.error('Failed to update status:', error);
-        throw new Error('Failed to update status.');
+        return { message: 'Database Error: Failed to Update Status.' };
     }
 }
 
