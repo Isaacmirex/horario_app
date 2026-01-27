@@ -84,20 +84,16 @@ export async function fetchAdminSchedules(month?: number, year?: number) {
 }
 
 export async function fetchScheduleReport(startDate: string, endDate: string) {
-    const fs = require('fs');
-    const path = require('path');
-    const logPath = path.join(process.cwd(), 'debug-report.txt');
-
     try {
         const session = await auth();
 
-        // Log start of request
-        fs.appendFileSync(logPath, `\n[${new Date().toISOString()}] Request: ${startDate} to ${endDate}\n`);
-        fs.appendFileSync(logPath, `User: ${session?.user?.email} (ID: ${session?.user?.id}, Role: ${session?.user?.role})\n`);
+        // Log start of request (using console.log for Vercel compatibility)
+        console.log(`[Report] Request: ${startDate} to ${endDate}`);
+        console.log(`[Report] User: ${session?.user?.email} (Role: ${session?.user?.role})`);
 
         // Allow both ADMIN and USER, but filter for USER
         if (!session?.user) {
-            fs.appendFileSync(logPath, `No session user found.\n`);
+            console.log('[Report] No session user found.');
             return [];
         }
 
@@ -105,7 +101,7 @@ export async function fetchScheduleReport(startDate: string, endDate: string) {
         const start = new Date(startDate);
         const end = new Date(endDate);
 
-        fs.appendFileSync(logPath, `Querying Range (ISO): ${startDate} to ${endDate}\n`);
+        console.log(`[Report] Querying Range: ${start.toISOString()} to ${end.toISOString()}`);
 
         const whereClause: any = {
             startTime: {
@@ -118,9 +114,9 @@ export async function fetchScheduleReport(startDate: string, endDate: string) {
         if (session.user.role !== 'ADMIN') {
             // @ts-ignore
             whereClause.userId = session.user.id;
-            fs.appendFileSync(logPath, `Filtering by user ID: ${session.user.id}\n`);
+            console.log(`[Report] Filtering by user ID: ${session.user.id}`);
         } else {
-            fs.appendFileSync(logPath, `Admin role detected, no user filter.\n`);
+            console.log('[Report] Admin role detected, no user filter.');
         }
 
         const schedules = await prisma.schedule.findMany({
@@ -135,14 +131,11 @@ export async function fetchScheduleReport(startDate: string, endDate: string) {
             },
         });
 
-        fs.appendFileSync(logPath, `Found ${schedules.length} schedules.\n`);
-        if (schedules.length > 0) {
-            fs.appendFileSync(logPath, `Sample ID: ${schedules[0].id}\n`);
-        }
+        console.log(`[Report] Found ${schedules.length} schedules.`);
 
         return schedules;
     } catch (error) {
-        fs.appendFileSync(logPath, `Error: ${error}\n`);
+        console.error('[Report] Error:', error);
         throw error;
     }
 }
