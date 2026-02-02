@@ -60,16 +60,24 @@ export async function createSchedule(prevState: any, formData: FormData) {
 
     const { startTime, endTime, caseCount, requestorName } = validatedFields.data;
 
-    // Parse dates without timezone conversion - treat as UTC
-    const startTimeUTC = new Date(startTime.includes('Z') ? startTime : startTime + ':00.000Z');
-    const endTimeUTC = new Date(endTime.includes('Z') ? endTime : endTime + ':00.000Z');
+    // Parse dates with Ecuador timezone (UTC-5)
+    // datetime-local gives us "YYYY-MM-DDTHH:mm", we append ":00.000-05:00" for Ecuador timezone
+    const parseLocalDate = (dateStr: string) => {
+        if (dateStr.includes('Z') || dateStr.includes('+') || dateStr.includes('-05:00')) {
+            return new Date(dateStr);
+        }
+        // Add Ecuador timezone offset
+        return new Date(dateStr + ':00.000-05:00');
+    };
+    const startTimeLocal = parseLocalDate(startTime);
+    const endTimeLocal = parseLocalDate(endTime);
 
     try {
         await prisma.schedule.create({
             data: {
                 title,
-                startTime: startTimeUTC,
-                endTime: endTimeUTC,
+                startTime: startTimeLocal,
+                endTime: endTimeLocal,
                 caseCount: caseCount,
                 requestorName: requestorName,
                 status: 'Pendiente',
@@ -146,18 +154,23 @@ export async function updateSchedule(prevState: any, formData: FormData) {
             return { message: 'Unauthorized: You can only edit your own pending schedules.' };
         }
 
-        // Parse dates without timezone conversion - treat as UTC
-        // datetime-local gives us "YYYY-MM-DDTHH:mm", we append ":00.000Z" to make it UTC
-        const startTimeUTC = new Date(startTime.includes('Z') ? startTime : startTime + ':00.000Z');
-        const endTimeUTC = new Date(endTime.includes('Z') ? endTime : endTime + ':00.000Z');
+        // Parse dates with Ecuador timezone (UTC-5)
+        const parseLocalDate = (dateStr: string) => {
+            if (dateStr.includes('Z') || dateStr.includes('+') || dateStr.includes('-05:00')) {
+                return new Date(dateStr);
+            }
+            return new Date(dateStr + ':00.000-05:00');
+        };
+        const startTimeLocal = parseLocalDate(startTime);
+        const endTimeLocal = parseLocalDate(endTime);
 
         await prisma.schedule.update({
             where: { id },
             data: {
                 title,
                 caseCount,
-                startTime: startTimeUTC,
-                endTime: endTimeUTC,
+                startTime: startTimeLocal,
+                endTime: endTimeLocal,
                 requestorName,
             },
         });
