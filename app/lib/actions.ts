@@ -60,12 +60,16 @@ export async function createSchedule(prevState: any, formData: FormData) {
 
     const { startTime, endTime, caseCount, requestorName } = validatedFields.data;
 
+    // Parse dates without timezone conversion - treat as UTC
+    const startTimeUTC = new Date(startTime.includes('Z') ? startTime : startTime + ':00.000Z');
+    const endTimeUTC = new Date(endTime.includes('Z') ? endTime : endTime + ':00.000Z');
+
     try {
         await prisma.schedule.create({
             data: {
                 title,
-                startTime: new Date(startTime),
-                endTime: new Date(endTime),
+                startTime: startTimeUTC,
+                endTime: endTimeUTC,
                 caseCount: caseCount,
                 requestorName: requestorName,
                 status: 'Pendiente',
@@ -142,13 +146,18 @@ export async function updateSchedule(prevState: any, formData: FormData) {
             return { message: 'Unauthorized: You can only edit your own pending schedules.' };
         }
 
+        // Parse dates without timezone conversion - treat as UTC
+        // datetime-local gives us "YYYY-MM-DDTHH:mm", we append ":00.000Z" to make it UTC
+        const startTimeUTC = new Date(startTime.includes('Z') ? startTime : startTime + ':00.000Z');
+        const endTimeUTC = new Date(endTime.includes('Z') ? endTime : endTime + ':00.000Z');
+
         await prisma.schedule.update({
             where: { id },
             data: {
                 title,
                 caseCount,
-                startTime: new Date(startTime),
-                endTime: new Date(endTime),
+                startTime: startTimeUTC,
+                endTime: endTimeUTC,
                 requestorName,
             },
         });

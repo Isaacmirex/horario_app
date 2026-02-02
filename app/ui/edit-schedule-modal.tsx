@@ -41,15 +41,16 @@ export default function EditScheduleModal({ schedule }: { schedule: any }) {
     }
 
     // Helper to format date for datetime-local input
+    // Extracts YYYY-MM-DDTHH:mm directly from ISO string without timezone conversion
     const formatDate = (date: Date | string) => {
-        const d = new Date(date);
-        // Format as YYYY-MM-DDTHH:mm for datetime-local input
-        const year = d.getFullYear();
-        const month = String(d.getMonth() + 1).padStart(2, '0');
-        const day = String(d.getDate()).padStart(2, '0');
-        const hours = String(d.getHours()).padStart(2, '0');
-        const minutes = String(d.getMinutes()).padStart(2, '0');
-        return `${year}-${month}-${day}T${hours}:${minutes}`;
+        const dateStr = typeof date === 'string' ? date : date.toISOString();
+        // If it's an ISO string like "2026-02-02T08:00:00.000Z", extract first 16 chars
+        // This gives us "2026-02-02T08:00" without timezone conversion
+        if (dateStr.includes('T')) {
+            return dateStr.slice(0, 16);
+        }
+        // Fallback for other formats
+        return dateStr;
     };
 
     const handleSubmit = (formData: FormData) => {
