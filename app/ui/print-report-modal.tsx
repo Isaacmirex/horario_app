@@ -76,17 +76,16 @@ export default function PrintReportModal() {
         const monthName = monthNames[startDateObj.getMonth()];
         const year = startDateObj.getFullYear();
 
-        // Group data by week
-        const getWeekNumber = (dateStr: string) => {
+        // Group data by week of the month (1-5)
+        const getWeekOfMonth = (dateStr: string) => {
             const date = new Date(dateStr);
-            const firstDayOfYear = new Date(date.getFullYear(), 0, 1);
-            const pastDaysOfYear = (date.getTime() - firstDayOfYear.getTime()) / 86400000;
-            return Math.ceil((pastDaysOfYear + firstDayOfYear.getDay() + 1) / 7);
+            const dayOfMonth = date.getDate();
+            return Math.ceil(dayOfMonth / 7);
         };
 
         const dataByWeek: { [key: number]: any[] } = {};
         data.forEach((item: any) => {
-            const weekNum = getWeekNumber(item.startTime);
+            const weekNum = getWeekOfMonth(item.startTime);
             if (!dataByWeek[weekNum]) {
                 dataByWeek[weekNum] = [];
             }

@@ -23,18 +23,16 @@ interface ScheduleListProps {
 }
 
 export default function ScheduleList({ schedules }: ScheduleListProps) {
-    // Group by Week
-    const getWeek = (date: Date) => {
-        const d = new Date(Date.UTC(date.getFullYear(), date.getMonth(), date.getDate()));
-        const dayNum = d.getUTCDay() || 7;
-        d.setUTCDate(d.getUTCDate() + 4 - dayNum);
-        const yearStart = new Date(Date.UTC(d.getUTCFullYear(), 0, 1));
-        return Math.ceil((((d.getTime() - yearStart.getTime()) / 86400000) + 1) / 7);
+    // Group by Week of the month (1-5)
+    const getWeekOfMonth = (date: Date) => {
+        const d = new Date(date);
+        const dayOfMonth = d.getDate();
+        return Math.ceil(dayOfMonth / 7);
     };
 
     const schedulesByWeek: { [key: string]: Schedule[] } = {};
     schedules.forEach(schedule => {
-        const weekNum = getWeek(new Date(schedule.startTime));
+        const weekNum = getWeekOfMonth(new Date(schedule.startTime));
         const key = `Semana ${weekNum}`;
         if (!schedulesByWeek[key]) {
             schedulesByWeek[key] = [];
