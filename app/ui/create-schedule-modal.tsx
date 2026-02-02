@@ -99,7 +99,6 @@ export default function CreateScheduleModal() {
                                 id="startTime"
                                 name="startTime"
                                 type="datetime-local"
-                                defaultValue={new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
                                 required
                                 className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-600 text-black"
                             />
@@ -113,7 +112,6 @@ export default function CreateScheduleModal() {
                                 id="endTime"
                                 name="endTime"
                                 type="datetime-local"
-                                defaultValue={new Date(new Date().getTime() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 16)}
                                 required
                                 className="w-full px-3 py-2 border border-gray-300 rounded focus:outline-none focus:ring-2 focus:ring-blue-600 text-black"
                             />

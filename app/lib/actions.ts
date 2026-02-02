@@ -61,13 +61,16 @@ export async function createSchedule(prevState: any, formData: FormData) {
     const { startTime, endTime, caseCount, requestorName } = validatedFields.data;
 
     // Parse dates with Ecuador timezone (UTC-5)
-    // datetime-local gives us "YYYY-MM-DDTHH:mm", we append ":00.000-05:00" for Ecuador timezone
+    // datetime-local gives us "YYYY-MM-DDTHH:mm", we need to interpret as Ecuador local time
     const parseLocalDate = (dateStr: string) => {
-        if (dateStr.includes('Z') || dateStr.includes('+') || dateStr.includes('-05:00')) {
+        // Check if already has timezone info (Z or +HH:MM or -HH:MM at the end)
+        const hasTimezone = /[Z]|[+-]\d{2}:\d{2}$/.test(dateStr);
+        if (hasTimezone) {
             return new Date(dateStr);
         }
-        // Add Ecuador timezone offset
-        return new Date(dateStr + ':00.000-05:00');
+        // datetime-local format is "YYYY-MM-DDTHH:mm"
+        // Add seconds and Ecuador timezone offset (UTC-5)
+        return new Date(dateStr + ':00-05:00');
     };
     const startTimeLocal = parseLocalDate(startTime);
     const endTimeLocal = parseLocalDate(endTime);
@@ -156,10 +159,14 @@ export async function updateSchedule(prevState: any, formData: FormData) {
 
         // Parse dates with Ecuador timezone (UTC-5)
         const parseLocalDate = (dateStr: string) => {
-            if (dateStr.includes('Z') || dateStr.includes('+') || dateStr.includes('-05:00')) {
+            // Check if already has timezone info (Z or +HH:MM or -HH:MM at the end)
+            const hasTimezone = /[Z]|[+-]\d{2}:\d{2}$/.test(dateStr);
+            if (hasTimezone) {
                 return new Date(dateStr);
             }
-            return new Date(dateStr + ':00.000-05:00');
+            // datetime-local format is "YYYY-MM-DDTHH:mm"
+            // Add seconds and Ecuador timezone offset (UTC-5)
+            return new Date(dateStr + ':00-05:00');
         };
         const startTimeLocal = parseLocalDate(startTime);
         const endTimeLocal = parseLocalDate(endTime);
