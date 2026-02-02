@@ -40,12 +40,16 @@ export default function EditScheduleModal({ schedule }: { schedule: any }) {
         );
     }
 
-    // Helper to format date for datetime-local input (adjusting for local timezone)
+    // Helper to format date for datetime-local input
     const formatDate = (date: Date | string) => {
         const d = new Date(date);
-        const offset = d.getTimezoneOffset() * 60000;
-        const localDate = new Date(d.getTime() - offset);
-        return localDate.toISOString().slice(0, 16);
+        // Format as YYYY-MM-DDTHH:mm for datetime-local input
+        const year = d.getFullYear();
+        const month = String(d.getMonth() + 1).padStart(2, '0');
+        const day = String(d.getDate()).padStart(2, '0');
+        const hours = String(d.getHours()).padStart(2, '0');
+        const minutes = String(d.getMinutes()).padStart(2, '0');
+        return `${year}-${month}-${day}T${hours}:${minutes}`;
     };
 
     const handleSubmit = (formData: FormData) => {
